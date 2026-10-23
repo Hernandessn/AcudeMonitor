@@ -1,0 +1,34 @@
+name: AcuideMonitor CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Display .NET SDK version
+        run: dotnet --version
+
+      - name: Restore dependencies
+        run: dotnet restore AcuideMonitor.slnx
+
+      - name: Build solution
+        run: dotnet build AcuideMonitor.slnx --no-restore --configuration Release
+
+      - name: Run tests
+        run: dotnet test AcuideMonitor.slnx --no-build --configuration Release --verbosity normal
