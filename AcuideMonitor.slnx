@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AcuideMonitor.Domain.Tests/AcuideMonitor.Domain.Tests.csproj" />
+  <Project Path="AcuideMonitor.Domain/AcuideMonitor.Domain.csproj" />
+</Solution>
