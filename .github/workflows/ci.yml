@@ -1,10 +1,10 @@
-name: AcuideMonitor CI
+name: AcudeMonitor CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -25,10 +25,10 @@ jobs:
         run: dotnet --version
 
       - name: Restore dependencies
-        run: dotnet restore AcuideMonitor.slnx
+        run: dotnet restore AcudeMonitor.slnx
 
       - name: Build solution
-        run: dotnet build AcuideMonitor.slnx --no-restore --configuration Release
+        run: dotnet build AcudeMonitor.slnx --no-restore --configuration Release
 
       - name: Run tests
-        run: dotnet test AcuideMonitor.slnx --no-build --configuration Release --verbosity normal
+        run: dotnet test AcudeMonitor.slnx --no-build --configuration Release --verbosity normal

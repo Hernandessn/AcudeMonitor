@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/AcudeMonitor.Application.Tests/AcudeMonitor.Application.Tests.csproj" />
+    <Project Path="tests/AcudeMonitor.Domain.Tests/AcudeMonitor.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/AcudeMonitor.Application/AcudeMonitor.Application.csproj" />
+    <Project Path="src/AcudeMonitor.Domain/AcudeMonitor.Domain.csproj" />
+  </Folder>
+</Solution>

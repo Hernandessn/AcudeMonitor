@@ -1,4 +1,4 @@
-﻿namespace AcuideMonitor.Domain.Enums;
+namespace AcudeMonitor.Domain.Enums;
 
 public enum SurveyStatus
 {

@@ -1,8 +1,8 @@
-﻿using AcuideMonitor.Domain.Entities;
-using AcuideMonitor.Domain.Exceptions;
-using AcuideMonitor.Domain.ValueObjects;
+using AcudeMonitor.Domain.Entities;
+using AcudeMonitor.Domain.Exceptions;
+using AcudeMonitor.Domain.ValueObjects;
 
-namespace AcuideMonitor.Domain.Tests;
+namespace AcudeMonitor.Domain.Tests;
 
 public class ReservoirTests
 {

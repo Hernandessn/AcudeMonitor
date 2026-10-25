@@ -1,7 +1,7 @@
-﻿using AcuideMonitor.Domain.Enums;
-using AcuideMonitor.Domain.Exceptions;
+using AcudeMonitor.Domain.Enums;
+using AcudeMonitor.Domain.Exceptions;
 
-namespace AcuideMonitor.Domain.Entities;
+namespace AcudeMonitor.Domain.Entities;
 public class Survey
 {
     private readonly List<Measurement> _measurements = [];

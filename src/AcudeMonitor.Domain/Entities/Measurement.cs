@@ -1,7 +1,7 @@
-﻿using AcuideMonitor.Domain.Exceptions;
-using AcuideMonitor.Domain.ValueObjects;
+using AcudeMonitor.Domain.Exceptions;
+using AcudeMonitor.Domain.ValueObjects;
 
-namespace AcuideMonitor.Domain.Entities;
+namespace AcudeMonitor.Domain.Entities;
 
 public class Measurement
 {

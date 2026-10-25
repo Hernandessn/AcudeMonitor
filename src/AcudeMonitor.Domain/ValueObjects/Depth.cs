@@ -1,6 +1,6 @@
-﻿using AcuideMonitor.Domain.Exceptions;
+using AcudeMonitor.Domain.Exceptions;
 
-namespace AcuideMonitor.Domain.ValueObjects;
+namespace AcudeMonitor.Domain.ValueObjects;
 
 public sealed record Depth
 {

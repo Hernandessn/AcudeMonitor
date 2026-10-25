@@ -1,8 +1,8 @@
-﻿using AcuideMonitor.Domain.Entities;
-using AcuideMonitor.Domain.Exceptions;
-using AcuideMonitor.Domain.ValueObjects;
+using AcudeMonitor.Domain.Entities;
+using AcudeMonitor.Domain.Exceptions;
+using AcudeMonitor.Domain.ValueObjects;
 
-namespace AcuideMonitor.Domain.Tests;
+namespace AcudeMonitor.Domain.Tests;
 
 public class MeasurementTests
 {
@@ -18,9 +18,15 @@ public class MeasurementTests
     {
 
         Assert.Throws<ArgumentNullException>(() =>
-        new Measurement(new Coordinate(90, 0), null, null, null, DateTimeOffset.Now
+        new Measurement(
+            new Coordinate(90, 0),
+            null!,
+            null,
+            null,
+            DateTimeOffset.Now
         ));
     }
+    
     [Fact]
     public void TemperatureNaN_ShouldThrowDomainException()
     {

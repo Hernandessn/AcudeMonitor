@@ -1,4 +1,4 @@
-﻿namespace AcuideMonitor.Domain.Exceptions;
+namespace AcudeMonitor.Domain.Exceptions;
 
 public class DomainException : Exception
 {

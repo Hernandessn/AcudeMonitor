@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-<ProjectReference Include="..\..\src\AcuideMonitor.Domain\AcuideMonitor.Domain.csproj" />
+    <ProjectReference Include="..\..\src\AcudeMonitor.Domain\AcudeMonitor.Domain.csproj" />
   </ItemGroup>
 
 </Project>

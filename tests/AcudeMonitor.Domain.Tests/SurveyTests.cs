@@ -1,9 +1,9 @@
-﻿using AcuideMonitor.Domain.Entities;
-using AcuideMonitor.Domain.Enums;
-using AcuideMonitor.Domain.Exceptions;
-using AcuideMonitor.Domain.ValueObjects;
+using AcudeMonitor.Domain.Entities;
+using AcudeMonitor.Domain.Enums;
+using AcudeMonitor.Domain.Exceptions;
+using AcudeMonitor.Domain.ValueObjects;
 
-namespace AcuideMonitor.Domain.Tests;
+namespace AcudeMonitor.Domain.Tests;
 
 public class SurveyTests
 {
@@ -239,7 +239,9 @@ public class SurveyTests
     {
         var survey = CreateSurveyInProgress();
 
-        Assert.Throws<ArgumentNullException>(() => survey.AddMeasurement(null));
+        Assert.Throws<ArgumentNullException>(
+            () => survey.AddMeasurement(null!)
+        );
     }
     [Fact]
     public void Constructor_DefaultStartedAt_ThrowsDomainException()
