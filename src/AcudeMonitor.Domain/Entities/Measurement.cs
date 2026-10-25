@@ -14,12 +14,17 @@ public class Measurement
     public bool IsSuspect { get; private set; }
 
     public Measurement(
-      Coordinate position,
-      Depth depth,
-      double? temperatureC,
-      double? turbidityNtu,
-      DateTimeOffset measuredAt)
+        Guid id,
+        Coordinate position,
+        Depth depth,
+        double? temperatureC,
+        double? turbidityNtu,
+        DateTimeOffset measuredAt)
     {
+        if (id == Guid.Empty)
+            throw new DomainException(
+                "O identificador da medição é obrigatório.");
+
         ArgumentNullException.ThrowIfNull(position);
         ArgumentNullException.ThrowIfNull(depth);
 
@@ -42,7 +47,7 @@ public class Measurement
             throw new DomainException(
                 "A data e hora da medição são obrigatórias.");
 
-        Id = Guid.NewGuid();
+        Id = id;
         Position = position;
         Depth = depth;
         TemperatureC = temperatureC;

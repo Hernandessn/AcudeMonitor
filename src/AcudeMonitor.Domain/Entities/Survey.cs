@@ -45,18 +45,16 @@ public class Survey
         Status = SurveyStatus.InProgress;
     }
 
+
     public void AddMeasurement(Measurement measurement)
     {
         ArgumentNullException.ThrowIfNull(measurement);
 
-        if (Status != SurveyStatus.InProgress)
-            throw new DomainException(
-                "Só é possível adicionar medições a um levantamento em andamento.");
-
-        _measurements.Add(measurement);
+        AddMeasurements([measurement]);
     }
 
-    public void AddMeasurements(IEnumerable<Measurement> measurements)
+    public AddMeasurementsResult AddMeasurements(
+        IEnumerable<Measurement> measurements)
     {
         ArgumentNullException.ThrowIfNull(measurements);
 
@@ -74,10 +72,29 @@ public class Survey
             throw new DomainException(
                 "O lote não pode conter medições nulas.");
 
-        // Só altera a coleção depois de validar o lote inteiro.
-        _measurements.AddRange(batch);
-    }
+        var existingIds = _measurements
+            .Select(measurement => measurement.Id)
+            .ToHashSet();
 
+        var accepted = new List<Guid>();
+        var alreadyExisted = new List<Guid>();
+
+        foreach (var measurement in batch)
+        {
+            if (!existingIds.Add(measurement.Id))
+            {
+                alreadyExisted.Add(measurement.Id);
+                continue;
+            }
+
+            accepted.Add(measurement.Id);
+            _measurements.Add(measurement);
+        }
+
+        return new AddMeasurementsResult(
+            accepted.AsReadOnly(),
+            alreadyExisted.AsReadOnly());
+    }
     public void Complete(DateTimeOffset completedAt)
     {
         if (Status != SurveyStatus.InProgress)
