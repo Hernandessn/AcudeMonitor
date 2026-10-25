@@ -13,6 +13,7 @@ public class SurveyTests
         var depth = new Depth(100);
 
         return new Measurement(
+            Guid.NewGuid(),
             position,
             depth,
             null,
@@ -149,30 +150,37 @@ public class SurveyTests
 
         Assert.Throws<DomainException>(() => survey.AddMeasurements(measurements));
     }
+
     [Fact]
-    public void AddMeasurements_CalledTwice_Accumulates()
+    public void AddMeasurements_SameBatchTwice_DoesNotDuplicate()
     {
         var survey = CreateSurveyInProgress();
 
-        var measurementsOne = new List<Measurement>
+        var measurements = new List<Measurement>
     {
         CreateValidMeasurement(),
         CreateValidMeasurement(),
         CreateValidMeasurement()
     };
 
-        var measurementsTwo = new List<Measurement>
-    {
-        CreateValidMeasurement(),
-        CreateValidMeasurement(),
-        CreateValidMeasurement()
-    };
+        var firstResult = survey.AddMeasurements(measurements);
+        var secondResult = survey.AddMeasurements(measurements);
 
-        survey.AddMeasurements(measurementsOne);
-        survey.AddMeasurements(measurementsTwo);
+        Assert.Equal(3, survey.Measurements.Count);
 
-        Assert.Equal(6, survey.Measurements.Count);
+        Assert.Equal(
+            measurements.Select(m => m.Id),
+            firstResult.Accepted);
+
+        Assert.Empty(firstResult.AlreadyExisted);
+
+        Assert.Empty(secondResult.Accepted);
+
+        Assert.Equal(
+            measurements.Select(m => m.Id),
+            secondResult.AlreadyExisted);
     }
+
     [Fact]
     public void Constructor_ValidData_StartsInProgress()
     {
@@ -348,4 +356,79 @@ public class SurveyTests
         // Assert
         Assert.Equal(initialCount, survey.Measurements.Count);
     }
+
+    [Fact]
+    public void AddMeasurements_MixedBatch_AcceptsOnlyNew()
+    {
+        var survey = CreateSurveyInProgress();
+
+        var existing = CreateValidMeasurement();
+        var newMeasurement = CreateValidMeasurement();
+
+        survey.AddMeasurement(existing);
+
+        var result = survey.AddMeasurements(
+            [existing, newMeasurement]);
+
+        Assert.Equal(2, survey.Measurements.Count);
+        Assert.Equal([newMeasurement.Id], result.Accepted);
+        Assert.Equal([existing.Id], result.AlreadyExisted);
+    }
+
+    [Fact]
+    public void AddMeasurements_DuplicateIdsInsideBatch_AcceptsOnlyFirst()
+    {
+        var survey = CreateSurveyInProgress();
+
+        var measurement = CreateValidMeasurement();
+
+        var result = survey.AddMeasurements(
+            [measurement, measurement]);
+
+        Assert.Single(survey.Measurements);
+        Assert.Equal([measurement.Id], result.Accepted);
+        Assert.Equal([measurement.Id], result.AlreadyExisted);
+    }
+
+    [Fact]
+    public void AddMeasurements_SameIdDifferentContent_KeepsOriginal()
+    {
+        var survey = CreateSurveyInProgress();
+
+        var id = Guid.NewGuid();
+        var measuredAt = DateTimeOffset.UtcNow;
+
+        var original = new Measurement(
+            id,
+            new Coordinate(10, 20),
+            new Depth(100),
+            25.0,
+            5.0,
+            measuredAt);
+
+        var differentContent = new Measurement(
+            id,
+            new Coordinate(11, 21),
+            new Depth(200),
+            30.0,
+            10.0,
+            measuredAt.AddMinutes(1));
+
+        survey.AddMeasurements([original]);
+
+        var result = survey.AddMeasurements([differentContent]);
+
+        var stored = Assert.Single(survey.Measurements);
+
+        Assert.Equal(id, stored.Id);
+        Assert.Equal(original.Position, stored.Position);
+        Assert.Equal(original.Depth, stored.Depth);
+        Assert.Equal(original.TemperatureC, stored.TemperatureC);
+        Assert.Equal(original.TurbidityNtu, stored.TurbidityNtu);
+        Assert.Equal(original.MeasuredAt, stored.MeasuredAt);
+
+        Assert.Empty(result.Accepted);
+        Assert.Equal([id], result.AlreadyExisted);
+    }
+
 }
