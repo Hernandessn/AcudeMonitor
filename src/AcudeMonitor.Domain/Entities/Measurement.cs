@@ -6,8 +6,8 @@ namespace AcudeMonitor.Domain.Entities;
 public class Measurement
 {
     public Guid Id { get; private set; }
-    public Coordinate Position { get; private set; }
-    public Depth Depth { get; private set; }
+    public Coordinate Position { get; private set; } = null!;
+    public Depth Depth { get; private set; } = null!;
     public double? TemperatureC { get; private set; }
     public double? TurbidityNtu { get; private set; }
     public DateTimeOffset MeasuredAt { get; private set; }
