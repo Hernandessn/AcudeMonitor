@@ -9,7 +9,7 @@ public class Reservoir
     public string Name { get; private set; }
     public IReadOnlyList<Coordinate> Outline { get; private set; }
     public string? Notes { get; private set; }
-
+    private Reservoir() { }
     public Reservoir(string name, IReadOnlyList<Coordinate> outline, string? notes = null)
     {
         if (string.IsNullOrWhiteSpace(name))

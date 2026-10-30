@@ -12,7 +12,7 @@ public class Measurement
     public double? TurbidityNtu { get; private set; }
     public DateTimeOffset MeasuredAt { get; private set; }
     public bool IsSuspect { get; private set; }
-
+    private Measurement(){ }
     public Measurement(
         Guid id,
         Coordinate position,
