@@ -11,6 +11,8 @@ public class MeasurementConfiguration : IEntityTypeConfiguration<Measurement>
 {
     public void Configure(EntityTypeBuilder<Measurement> builder)
     {
+        builder.ToTable("Measurements");
+
         builder.Property(m => m.Id)
             .ValueGeneratedNever();
 
