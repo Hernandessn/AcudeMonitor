@@ -1,13 +1,29 @@
 using AcudeMonitor.Application.Abstractions;
-namespace AcudeMonitor.Application.Tests.Fakes
+using AcudeMonitor.Application.Exceptions;
+
+namespace AcudeMonitor.Application.Tests.Fakes;
+
+public class FakeUnitOfWork : IUnitOfWork
 {
-    public class FakeUnitOfWork : IUnitOfWork
+    public bool SaveChangesWasCalled { get; private set; }
+    public int SaveChangesCallCount { get; private set; }
+    public int ConflictsToThrow { get; set; }
+    public Exception? ExceptionToThrow { get; set; }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
-        public bool SaveChangesWasCalled { get; private set; }
-        public Task SaveChangesAsync(CancellationToken cancellationToken)
+        SaveChangesCallCount++;
+
+        if (ExceptionToThrow is not null)
+            throw ExceptionToThrow;
+
+        if (ConflictsToThrow > 0)
         {
-            SaveChangesWasCalled = true;
-            return Task.CompletedTask;
+            ConflictsToThrow--;
+            throw new DuplicateKeyException("Simulated duplicate key.");
         }
+
+        SaveChangesWasCalled = true;
+        return Task.CompletedTask;
     }
 }
