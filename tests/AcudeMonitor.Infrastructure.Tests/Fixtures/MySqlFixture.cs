@@ -10,6 +10,7 @@ public class MySqlFixture : IAsyncLifetime
     private string? _connectionString;
     public MySqlFixture()
     {
+        // Keep this version in sync with the image defined in docker-compose.yml.
         _mySqlContainer = new MySqlBuilder("mysql:8.4.13")
             .WithDatabase("acudemonitor_test")
             .WithUsername("testuser")

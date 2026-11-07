@@ -26,12 +26,12 @@ public class ReservoirPersistenceTests
         var unitOfWork = new UnitOfWork(context);
 
         var reservoir = new Reservoir("Reservoir Test", new List<Coordinate>
-    {
-        new Coordinate(10, 20),
-        new Coordinate(11, 21),
-        new Coordinate(12, 20),
-        new Coordinate(13, 22)
-    }, null);
+        {
+            new Coordinate(10, 20),
+            new Coordinate(11, 21),
+            new Coordinate(12, 20),
+            new Coordinate(13, 22)
+        }, "Reservoir used for persistence testing.");
 
         // Act - Persistência
         await reservoirRepository.AddAsync(reservoir, CancellationToken.None);
@@ -52,7 +52,7 @@ public class ReservoirPersistenceTests
         Assert.NotNull(result);
 
         Assert.Equal(reservoir.Name, result.Name);
-        Assert.Null(result.Notes);
+        Assert.Equal(reservoir.Notes, result.Notes);
 
         Assert.Equal(4, result.Outline.Count);
 

@@ -41,7 +41,11 @@ public class SurveyPersistenceTests
         var startedAt = new DateTime(
             2026, 11, 6, 12, 30, 0, DateTimeKind.Utc
         );
-        var survey = new Survey(reservoir.Id, startedAt, null);
+        var survey = new Survey(
+        reservoir.Id,
+        startedAt,
+        "Digital depth sensor",
+        "Water sampling performed near the reservoir edge.");
 
         await surveyRepository.AddAsync(survey, CancellationToken.None);
         await unitOfWork.SaveChangesAsync(CancellationToken.None);
@@ -119,7 +123,11 @@ public class SurveyPersistenceTests
         );
 
         var surveyRepository = new SurveyRepository(context);
-        var survey = new Survey(reservoir.Id, startedAt, null);
+        var survey = new Survey(
+        reservoir.Id,
+        startedAt,
+        "Digital depth sensor",
+        "Water sampling performed near the reservoir edge.");
 
         survey.AddMeasurements(measurements);
         await surveyRepository.AddAsync(survey, CancellationToken.None);
@@ -189,7 +197,11 @@ public class SurveyPersistenceTests
         var completedAt = new DateTimeOffset(
             2026, 11, 6, 13, 30, 0, TimeSpan.FromHours(-3)
         );
-        var survey = new Survey(reservoir.Id, startedAt);
+        var survey = new Survey(
+        reservoir.Id,
+        startedAt,
+        "Digital depth sensor",
+        "Water sampling performed near the reservoir edge.");
 
         var measurement = new Measurement(
             Guid.NewGuid(),

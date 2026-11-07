@@ -14,6 +14,7 @@ namespace AcudeMonitor.Infrastructure.Tests.Persistence;
 public class MeasurementConstraintTests
 {
     private readonly MySqlFixture _fixture;
+    private const int MySqlErrorRowIsReferenced = 1451;
 
     public MeasurementConstraintTests(MySqlFixture fixture)
     {
@@ -55,7 +56,11 @@ public class MeasurementConstraintTests
                 startedAt.AddMinutes(5)
             );
 
-            var survey = new Survey(reservoir.Id, startedAt);
+            var survey = new Survey(
+            reservoir.Id,
+            startedAt,
+            "Digital depth sensor",
+            "Water sampling performed near the reservoir edge.");
 
             survey.AddMeasurement(firstMeasurement);
 
@@ -137,7 +142,11 @@ public class MeasurementConstraintTests
             2026, 11, 6, 12, 30, 0, TimeSpan.FromHours(-3)
         );
 
-        var survey = new Survey(reservoir.Id, startedAt);
+        var survey = new Survey(
+        reservoir.Id,
+        startedAt,
+        "Digital depth sensor",
+        "Water sampling performed near the reservoir edge.");
 
         var measurements = new List<Measurement>
         {
@@ -240,8 +249,17 @@ public class MeasurementConstraintTests
             2026, 11, 6, 12, 30, 0, TimeSpan.FromHours(-3)
         );
 
-        var survey1 = new Survey(reservoir.Id, startedAt);
-        var survey2 = new Survey(reservoir.Id, startedAt.AddHours(1));
+        var survey1 = new Survey(
+        reservoir.Id,
+        startedAt,
+        "Digital depth sensor",
+        "Water sampling performed near the reservoir edge.");
+        var survey2 = new Survey(
+            reservoir.Id,
+            startedAt.AddHours(1),
+            "Digital depth sensor",
+            "Water sampling performed near the reservoir edge."
+        );
 
         var measurementId = Guid.Parse("434a6257-d3fa-42b8-b2ff-b4bc17050999");
         var measurement1 = new Measurement(
@@ -307,7 +325,12 @@ public class MeasurementConstraintTests
         var startedAt = new DateTimeOffset(
             2026, 11, 6, 12, 30, 0, TimeSpan.FromHours(-3)
         );
-        var survey = new Survey(reservoir.Id, startedAt);
+        var survey = new Survey(
+            reservoir.Id,
+            startedAt,
+            "Digital depth sensor",
+            "Water sampling performed near the reservoir edge."
+        );
         var surveyId = survey.Id;
         var measurementId = Guid.Parse("434a6257-d3fa-42b8-b2ff-b4bc17050999");
 
@@ -379,7 +402,12 @@ public class MeasurementConstraintTests
             2026, 11, 6, 12, 30, 0, TimeSpan.FromHours(-3)
         );
 
-        var survey = new Survey(reservoir.Id, startedAt);
+        var survey = new Survey(
+           reservoir.Id,
+           startedAt,
+           "Digital depth sensor",
+           "Water sampling performed near the reservoir edge."
+        );
 
         var reservoirId = reservoir.Id;
         var surveyId = survey.Id;
@@ -424,7 +452,7 @@ public class MeasurementConstraintTests
                 exception.InnerException
             );
 
-            Assert.Equal(1451, mysqlException.Number);
+            Assert.Equal(MySqlErrorRowIsReferenced, mysqlException.Number);
         }
 
         // Assert: verificar se os registros continuam existindo
@@ -466,7 +494,12 @@ public class MeasurementConstraintTests
             2026, 11, 6, 12, 30, 0, TimeSpan.FromHours(-3)
         );
 
-        var survey = new Survey(reservoir.Id, startedAt);
+        var survey = new Survey(
+           reservoir.Id,
+           startedAt,
+           "Digital depth sensor",
+           "Water sampling performed near the reservoir edge."
+        );
 
         var measurements = new List<Measurement>
     {
