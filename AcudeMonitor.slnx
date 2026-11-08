@@ -5,6 +5,7 @@
     <Project Path="tests/AcudeMonitor.Infrastructure.Tests/AcudeMonitor.Infrastructure.Tests.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/AcudeMonitor.Api/AcudeMonitor.Api.csproj" />
     <Project Path="src/AcudeMonitor.Application/AcudeMonitor.Application.csproj" />
     <Project Path="src/AcudeMonitor.Domain/AcudeMonitor.Domain.csproj" />
     <Project Path="src/AcudeMonitor.Infrastructure/AcudeMonitor.Infrastructure.csproj" />
