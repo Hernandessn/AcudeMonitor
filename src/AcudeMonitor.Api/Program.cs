@@ -1,10 +1,28 @@
+using AcudeMonitor.Application;
+using AcudeMonitor.Infrastructure;
+using System.Text;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddApplication();
+
+builder.Services.AddInfrastructure(builder.Configuration);
+
+var jwtKey = builder.Configuration["Jwt:Key"];
+
+if (string.IsNullOrWhiteSpace(jwtKey) ||
+    Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "The 'Jwt:Key' configuration is missing or contains fewer than 32 UTF-8 bytes.");
+}
+
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
@@ -18,6 +36,10 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
+app.MapHealthChecks("/health");
+
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { } // Needed for integration tests
