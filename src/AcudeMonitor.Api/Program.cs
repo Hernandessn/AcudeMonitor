@@ -1,3 +1,4 @@
+using AcudeMonitor.Api.ExceptionHandling;
 using AcudeMonitor.Application;
 using AcudeMonitor.Infrastructure;
 using System.Text;
@@ -7,6 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 
@@ -31,6 +35,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
