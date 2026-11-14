@@ -1,0 +1,7 @@
+﻿namespace AcudeMonitor.Api.Authentication;
+
+public static class UserRoles
+{
+    public const string Admin = "admin";
+    public const string Device = "device";
+}

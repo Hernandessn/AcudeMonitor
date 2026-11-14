@@ -1,7 +1,11 @@
+using AcudeMonitor.Api.Authentication;
 using AcudeMonitor.Api.ExceptionHandling;
 using AcudeMonitor.Application;
 using AcudeMonitor.Infrastructure;
-using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,15 +16,70 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-var jwtKey = builder.Configuration["Jwt:Key"];
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<AuthenticationService>();
 
-if (string.IsNullOrWhiteSpace(jwtKey) ||
-    Encoding.UTF8.GetByteCount(jwtKey) < 32)
+builder.Services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
+builder.Services.AddSingleton<IValidateOptions<CredentialOptions>, CredentialOptionsValidator>();
+
+builder.Services.AddAuthorization(options =>
 {
-    throw new InvalidOperationException(
-        "The 'Jwt:Key' configuration is missing or contains fewer than 32 UTF-8 bytes.");
-}
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
 
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole(UserRoles.Admin));
+    options.AddPolicy("DeviceOnly", policy => policy.RequireRole(UserRoles.Device));
+});
+
+builder.Services
+    .AddOptions<JwtOptions>()
+    .BindConfiguration("Jwt")
+    .ValidateOnStart();
+
+
+builder.Services
+    .AddOptions<JwtBearerOptions>(
+        JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((options, jwtOptionsAccessor) =>
+    {
+        var jwtOptions = jwtOptionsAccessor.Value;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                jwtOptions.SigningKey),
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+
+            NameClaimType = "sub",
+            RoleClaimType = "role",
+
+            ValidAlgorithms = new[]
+            {
+                SecurityAlgorithms.HmacSha256
+            }
+        };
+
+        options.MapInboundClaims = false;
+    });
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer();
+
+builder.Services
+    .AddOptions<CredentialOptions>()
+    .BindConfiguration("Authentication")
+    .ValidateOnStart();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -33,16 +92,18 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+
 app.UseAuthorization();
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.MapControllers();
 
