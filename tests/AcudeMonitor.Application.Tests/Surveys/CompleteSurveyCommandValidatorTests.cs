@@ -4,16 +4,25 @@ namespace AcudeMonitor.Application.Tests.Surveys;
 
 public class CompleteSurveyCommandValidatorTests
 {
-    private readonly CompleteSurveyCommandValidator _validator = new();
+    private static readonly DateTimeOffset FixedNow =
+        new(2026, 11, 20, 16, 0, 0, TimeSpan.FromHours(-3));
 
-    private static readonly DateTimeOffset ValidDate =
-        new(2026, 11, 6, 13, 30, 0, TimeSpan.Zero);
+    private readonly CompleteSurveyCommandValidator _validator =
+        new(new FixedTimeProvider(FixedNow));
+
+    private sealed class FixedTimeProvider(DateTimeOffset now)
+        : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 
     [Fact]
     public void Validate_ValidCommand_IsValid()
     {
         var result = _validator.Validate(
-            new CompleteSurveyCommand(Guid.NewGuid(), ValidDate));
+            new CompleteSurveyCommand(
+                Guid.NewGuid(),
+                FixedNow));
 
         Assert.True(result.IsValid);
     }
@@ -22,10 +31,12 @@ public class CompleteSurveyCommandValidatorTests
     public void Validate_EmptySurveyId_FailsOnSurveyId()
     {
         var result = _validator.Validate(
-            new CompleteSurveyCommand(Guid.Empty, ValidDate));
+            new CompleteSurveyCommand(Guid.Empty, FixedNow));
 
         var error = Assert.Single(result.Errors);
-        Assert.Equal(nameof(CompleteSurveyCommand.SurveyId), error.PropertyName);
+        Assert.Equal(
+            nameof(CompleteSurveyCommand.SurveyId),
+            error.PropertyName);
     }
 
     [Fact]
@@ -34,7 +45,34 @@ public class CompleteSurveyCommandValidatorTests
         var result = _validator.Validate(
             new CompleteSurveyCommand(Guid.NewGuid(), default));
 
-        var error = Assert.Single(result.Errors);
-        Assert.Equal(nameof(CompleteSurveyCommand.CompletedAt), error.PropertyName);
+        Assert.Contains(
+            result.Errors,
+            error => error.PropertyName ==
+                nameof(CompleteSurveyCommand.CompletedAt));
+    }
+
+    [Fact]
+    public void Validate_CompletedAtExactlyFiveMinutesInFuture_IsValid()
+    {
+        var completedAt = FixedNow.AddMinutes(5);
+
+        var result = _validator.Validate(
+            new CompleteSurveyCommand(Guid.NewGuid(), completedAt));
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
+    public void Validate_CompletedAtMoreThanFiveMinutesInFuture_Fails()
+    {
+        var completedAt = FixedNow.AddMinutes(5).AddTicks(1);
+
+        var result = _validator.Validate(
+            new CompleteSurveyCommand(Guid.NewGuid(), completedAt));
+
+        Assert.Contains(
+            result.Errors,
+            error => error.PropertyName ==
+                nameof(CompleteSurveyCommand.CompletedAt));
     }
 }

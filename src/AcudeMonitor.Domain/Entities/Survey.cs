@@ -2,6 +2,7 @@ using AcudeMonitor.Domain.Enums;
 using AcudeMonitor.Domain.Exceptions;
 
 namespace AcudeMonitor.Domain.Entities;
+
 public class Survey
 {
     private readonly List<Measurement> _measurements = [];
@@ -112,6 +113,14 @@ public class Survey
         if (completedAt < StartedAt)
             throw new DomainException(
                 "A conclusão não pode ocorrer antes do início do levantamento.");
+
+        var lastMeasurementAt = _measurements.Max(
+            measurement => measurement.MeasuredAt);
+
+        if (completedAt < lastMeasurementAt)
+            throw new DomainException(
+                "A conclusão não pode ocorrer antes da última medição.");
+
 
         CompletedAt = completedAt;
         Status = SurveyStatus.Completed;

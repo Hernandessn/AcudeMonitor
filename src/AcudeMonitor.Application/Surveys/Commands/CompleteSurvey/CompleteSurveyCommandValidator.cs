@@ -2,11 +2,22 @@
 
 namespace AcudeMonitor.Application.Surveys.Commands.CompleteSurvey;
 
-public class CompleteSurveyCommandValidator : AbstractValidator<CompleteSurveyCommand>
+public class CompleteSurveyCommandValidator
+    : AbstractValidator<CompleteSurveyCommand>
 {
-    public CompleteSurveyCommandValidator()
+    private static readonly TimeSpan FutureTolerance =
+        TimeSpan.FromMinutes(5);
+
+    public CompleteSurveyCommandValidator(TimeProvider timeProvider)
     {
-        RuleFor(x => x.SurveyId).NotEmpty();
-        RuleFor(x => x.CompletedAt).NotEmpty();
+        RuleFor(x => x.SurveyId)
+            .NotEmpty();
+
+        RuleFor(x => x.CompletedAt)
+            .NotEmpty()
+            .Must(completedAt =>
+                completedAt <= timeProvider.GetUtcNow().Add(FutureTolerance))
+            .WithMessage(
+                "A data e hora de conclusão não podem ultrapassar o horário atual em mais de 5 minutos.");
     }
 }

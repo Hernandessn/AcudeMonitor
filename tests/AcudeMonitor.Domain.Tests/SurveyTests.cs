@@ -7,7 +7,8 @@ namespace AcudeMonitor.Domain.Tests;
 
 public class SurveyTests
 {
-    private static Measurement CreateValidMeasurement()
+    private static Measurement CreateValidMeasurement(
+        DateTimeOffset? measuredAt = null)
     {
         var position = new Coordinate(10, 20);
         var depth = new Depth(100);
@@ -18,7 +19,7 @@ public class SurveyTests
             depth,
             null,
             null,
-            DateTimeOffset.UtcNow
+            measuredAt ?? DateTimeOffset.UtcNow
         );
     }
     private static Survey CreateSurveyInProgress()
@@ -298,17 +299,16 @@ public class SurveyTests
     [Fact]
     public void Complete_AtExactStartTime_Succeeds()
     {
-        // Arrange
         var startedAt = new DateTimeOffset(
             2026, 1, 10, 12, 0, 0, TimeSpan.Zero);
 
         var survey = new Survey(Guid.NewGuid(), startedAt);
-        survey.AddMeasurement(CreateValidMeasurement());
 
-        // Act
+        survey.AddMeasurement(
+            CreateValidMeasurement(startedAt));
+
         survey.Complete(startedAt);
 
-        // Assert
         Assert.Equal(SurveyStatus.Completed, survey.Status);
         Assert.Equal(startedAt, survey.CompletedAt!.Value);
     }
@@ -431,4 +431,28 @@ public class SurveyTests
         Assert.Equal([id], result.AlreadyExisted);
     }
 
+    [Fact]
+    public void Complete_BeforeLastMeasurement_ThrowsDomainException()
+    {
+        var startedAt = new DateTimeOffset(
+            2026, 1, 10, 12, 0, 0, TimeSpan.Zero);
+
+        var measurementAt = startedAt.AddMinutes(10);
+        var completedAt = startedAt.AddMinutes(9);
+
+        var survey = new Survey(Guid.NewGuid(), startedAt);
+
+        survey.AddMeasurement(
+            CreateValidMeasurement(measurementAt));
+
+        var exception = Assert.Throws<DomainException>(
+            () => survey.Complete(completedAt));
+
+        Assert.Contains(
+            "A conclusão não pode ocorrer antes da última medição.",
+            exception.Message);
+
+        Assert.Equal(SurveyStatus.InProgress, survey.Status);
+        Assert.Null(survey.CompletedAt);
+    }
 }

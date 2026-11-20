@@ -27,6 +27,8 @@ public static class DependencyInjection
             typeof(IPipelineBehavior<,>),
             typeof(ValidationBehavior<,>));
 
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+
         return services;
     }
 }
