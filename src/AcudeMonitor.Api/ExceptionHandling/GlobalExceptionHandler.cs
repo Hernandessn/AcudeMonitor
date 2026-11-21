@@ -1,9 +1,10 @@
-﻿using AcudeMonitor.Application.Common;
+﻿using AcudeMonitor.Api.Validation;
+using AcudeMonitor.Application.Common;
 using AcudeMonitor.Application.Exceptions;
 using AcudeMonitor.Domain.Exceptions;
+using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using FluentValidation;
 
 namespace AcudeMonitor.Api.ExceptionHandling;
 
@@ -31,74 +32,83 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
             _logger.LogDebug("The request was aborted by the client.");
             return true;
         }
-        else if (exception is ValidationException validationException)
+
+        if (exception is ValidationException validationException)
         {
             httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
             _logger.LogWarning("Request validation failed.");
+
             var errors = validationException.Errors
-                .GroupBy(e => e.PropertyName)
+                .GroupBy(e => ValidationErrorKeyNormalizer.Normalize(e.PropertyName))
                 .ToDictionary(
                     g => g.Key,
                     g => g.Select(e => e.ErrorMessage).ToArray()
                 );
+
             var problemDetailsContext = new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 ProblemDetails = new ProblemDetails
                 {
-                    Title = "Validation Error",
+                    Title = "Invalid Request",
                     Extensions = { ["errors"] = errors },
                     Detail = "Um ou mais erros de validação foram encontrados.",
                     Status = StatusCodes.Status400BadRequest,
                     Instance = httpContext.Request.Path
                 }
             };
+
             await _problemDetailsService.WriteAsync(problemDetailsContext);
             return true;
         }
 
-        else if (exception is NotFoundException notFoundException)
+        if (exception is NotFoundException)
         {
             httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
             _logger.LogWarning("The requested resource was not found.");
+
             var problemDetailsContext = new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 ProblemDetails = new ProblemDetails
                 {
-                    Title = "Not Found",
+                    Title = "Resource Not Found",
                     Detail = "O recurso solicitado não foi encontrado.",
                     Status = StatusCodes.Status404NotFound,
                     Instance = httpContext.Request.Path
                 }
             };
+
             await _problemDetailsService.WriteAsync(problemDetailsContext);
             return true;
         }
 
-        else if (exception is DomainException domainException)
+        if (exception is DomainException domainException)
         {
             httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
             _logger.LogWarning("A business rule violation occurred.");
+
             var problemDetailsContext = new ProblemDetailsContext
             {
                 HttpContext = httpContext,
                 ProblemDetails = new ProblemDetails
                 {
-                    Title = "Bad Request",
+                    Title = "Invalid Request",
                     Detail = domainException.Message,
                     Status = StatusCodes.Status400BadRequest,
                     Instance = httpContext.Request.Path
                 }
             };
+
             await _problemDetailsService.WriteAsync(problemDetailsContext);
             return true;
         }
 
-        else if (exception is DuplicateKeyException)
+        if (exception is DuplicateKeyException)
         {
             httpContext.Response.StatusCode = StatusCodes.Status409Conflict;
             _logger.LogWarning("A duplicate key conflict occurred.");
+
             var problemDetailsContext = new ProblemDetailsContext
             {
                 HttpContext = httpContext,
@@ -110,14 +120,14 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                     Instance = httpContext.Request.Path
                 }
             };
+
             await _problemDetailsService.WriteAsync(problemDetailsContext);
             return true;
         }
 
-        // Fallback for unhandled exceptions
-
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
         _logger.LogError(exception, "An unhandled exception occurred.");
+
         var internalErrorContext = new ProblemDetailsContext
         {
             HttpContext = httpContext,
@@ -129,8 +139,8 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
                 Instance = httpContext.Request.Path
             }
         };
+
         await _problemDetailsService.WriteAsync(internalErrorContext);
         return true;
-
     }
 }

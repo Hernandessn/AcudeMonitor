@@ -1,16 +1,36 @@
 using AcudeMonitor.Api.Authentication;
 using AcudeMonitor.Api.ExceptionHandling;
+using AcudeMonitor.Api.Validation;
 using AcudeMonitor.Application;
 using AcudeMonitor.Infrastructure;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Globalization;
+using System.Text.Json.Serialization;
+
+ValidatorOptions.Global.LanguageManager.Culture =
+    new CultureInfo("pt-BR");
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddApplication();
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory =
+            InvalidModelStateResponseFactory.Create;
+    })
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter());
+    });
 
+
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -28,8 +48,13 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .Build();
 
-    options.AddPolicy("AdminOnly", policy => policy.RequireRole(UserRoles.Admin));
-    options.AddPolicy("DeviceOnly", policy => policy.RequireRole(UserRoles.Device));
+    options.AddPolicy(
+        AuthorizationPolicies.AdminOnly,
+        policy => policy.RequireRole(UserRoles.Admin));
+
+    options.AddPolicy(
+        AuthorizationPolicies.AdminOrDevice,
+        policy => policy.RequireRole(UserRoles.Admin, UserRoles.Device));
 });
 
 builder.Services
@@ -81,7 +106,6 @@ builder.Services
     .BindConfiguration("Authentication")
     .ValidateOnStart();
 
-builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
