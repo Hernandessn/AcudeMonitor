@@ -1,5 +1,6 @@
 using AcudeMonitor.Api.Authentication;
 using AcudeMonitor.Api.ExceptionHandling;
+using AcudeMonitor.Api.OpenApi;
 using AcudeMonitor.Api.Validation;
 using AcudeMonitor.Application;
 using AcudeMonitor.Infrastructure;
@@ -10,6 +11,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Globalization;
 using System.Text.Json.Serialization;
+using Scalar.AspNetCore;
 
 ValidatorOptions.Global.LanguageManager.Culture =
     new CultureInfo("pt-BR");
@@ -29,6 +31,11 @@ builder.Services
             new JsonStringEnumConverter());
     });
 
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter());
+});
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -106,8 +113,11 @@ builder.Services
     .BindConfiguration("Authentication")
     .ValidateOnStart();
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    options.AddOperationTransformer<AuthOperationTransformer>();
+});
 
 builder.Services.AddHealthChecks();
 
@@ -117,6 +127,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 app.UseExceptionHandler();

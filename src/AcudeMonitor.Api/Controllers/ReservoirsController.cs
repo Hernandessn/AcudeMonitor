@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AcudeMonitor.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/reservoirs")]
 [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
 public sealed class ReservoirsController : ControllerBase
 {
@@ -20,6 +20,11 @@ public sealed class ReservoirsController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType<CreateReservoirResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Create(
         CreateReservoirRequest request,
         CancellationToken cancellationToken)

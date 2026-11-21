@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace AcudeMonitor.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/auth")]
 public sealed class AuthController : ControllerBase
 {
     private readonly AuthenticationService _authenticationService;
@@ -25,6 +25,10 @@ public sealed class AuthController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("token")]
+    [ProducesResponseType<TokenResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
     public IActionResult Login([FromBody] TokenRequest request)
     {
         var identity = _authenticationService.Authenticate(
