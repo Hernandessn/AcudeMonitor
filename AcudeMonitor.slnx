@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/tests/">
+    <Project Path="tests/AcudeMonitor.Api.Tests/AcudeMonitor.Api.Tests.csproj" />
     <Project Path="tests/AcudeMonitor.Application.Tests/AcudeMonitor.Application.Tests.csproj" />
     <Project Path="tests/AcudeMonitor.Domain.Tests/AcudeMonitor.Domain.Tests.csproj" />
     <Project Path="tests/AcudeMonitor.Infrastructure.Tests/AcudeMonitor.Infrastructure.Tests.csproj" />
