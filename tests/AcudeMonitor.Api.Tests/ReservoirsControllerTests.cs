@@ -1,5 +1,4 @@
 ﻿using AcudeMonitor.Api.Contracts.Reservoirs;
-using AcudeMonitor.Api.Tests.Factories;
 using AcudeMonitor.Api.Tests.Fixtures;
 using AcudeMonitor.Api.Tests.Helpers;
 using AcudeMonitor.Application.Reservoirs.Commands.CreateReservoir;

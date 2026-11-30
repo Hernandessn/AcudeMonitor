@@ -10,6 +10,11 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
     public const string AdminSecret = "Admin-Integration-Secret-2026-Only";
     public const string DeviceUsername = "device.integration";
     public const string DeviceSecret = "Device-Integration-Secret-2026-Only";
+    public string JwtIssuer => _settings["Jwt:Issuer"];
+
+    public string JwtAudience => _settings["Jwt:Audience"];
+
+    public string JwtKey => _settings["Jwt:Key"];
 
     private readonly Dictionary<string, string> _settings;
 
