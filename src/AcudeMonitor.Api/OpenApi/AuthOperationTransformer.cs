@@ -24,7 +24,8 @@ internal sealed class AuthOperationTransformer : IOpenApiOperationTransformer
 
         foreach (var statusCode in new[] { "401", "403" })
         {
-            if (operation.Responses.TryGetValue(statusCode, out var response))
+            if (operation.Responses is not null &&
+                operation.Responses.TryGetValue(statusCode, out var response))
             {
                 response.Content?.Clear();
             }
