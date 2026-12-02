@@ -1,0 +1,103 @@
+﻿using AcudeMonitor.Api.Tests.Fixtures;
+using AcudeMonitor.Api.Tests.Helpers;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+
+namespace AcudeMonitor.Api.Tests;
+
+[Collection("ApiMySqlCollection")]
+public class SurveysControllerTests
+{
+    private readonly ApiFixture _fixture;
+    public SurveysControllerTests(ApiFixture fixture) => _fixture = fixture;
+
+    [Fact]
+    public async Task StartSurvey_WithValidRequest_ReturnsCreatedWithCorrectLocationAndStatus()
+    {
+        var clientHelper = new AuthenticatedClientHelper(_fixture.Factory);
+
+        using var client = await clientHelper.CreateAdminClientAsync();
+
+        var reservoirId = await ApiScenarios.CreateReservoirAsync(client);
+        
+        string jsonPayload = $$"""
+        {
+            "reservoirId": "{{reservoirId:D}}",
+            "startedAt": "2026-12-01T12:00:00Z",
+            "equipment": "Equipamento de integração",
+            "observations": "Levantamento criado pelo teste de integração"
+        }
+        """;
+
+        using var content = new StringContent(
+            jsonPayload,
+            Encoding.UTF8,
+            "application/json"
+        );
+
+        using var response = await client.PostAsync("/api/surveys", content);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        Assert.NotNull(response.Headers.Location);
+
+        string location = response.Headers.Location.OriginalString;
+
+        Assert.StartsWith("/api/surveys/", location);
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync()
+        );
+
+        Guid responseId = document.RootElement
+            .GetProperty("id")
+            .GetGuid();
+
+        string locationId = location.Split('/').Last();
+
+        Guid locationGuid = Guid.Parse(locationId);
+
+        Assert.Equal(responseId, locationGuid);
+
+        var statusElement = document.RootElement.GetProperty("status");
+
+        Assert.Equal(JsonValueKind.String, statusElement.ValueKind);
+        Assert.Equal("InProgress", statusElement.GetString());
+    }
+    [Fact]
+    public async Task StartSurvey_WithNonexistentReservoir_ReturnsNotFound()
+    {
+        var clientHelper = new AuthenticatedClientHelper(_fixture.Factory);
+        using var client = await clientHelper.CreateAdminClientAsync();
+        Guid nonexistentReservoirId = Guid.NewGuid();
+        string jsonPayload = $$"""
+        {
+            "reservoirId": "{{nonexistentReservoirId:D}}",
+            "startedAt": "2026-12-01T12:00:00Z",
+            "equipment": "Equipamento de integração",
+            "observations": "Levantamento criado pelo teste de integração"
+        }
+        """;
+        using var content = new StringContent(
+            jsonPayload,
+            Encoding.UTF8,
+            "application/json"
+        );
+        using var response = await client.PostAsync("/api/surveys", content);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync()
+        );
+
+        string? detail = document.RootElement
+            .GetProperty("detail")
+            .GetString();
+
+        Assert.Equal(
+            "O recurso solicitado não foi encontrado.",
+            detail
+        );
+    }
+}
