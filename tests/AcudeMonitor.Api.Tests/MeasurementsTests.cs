@@ -217,6 +217,68 @@ public class MeasurementsTests
         Assert.Equal(0, measurementCount);
     }
     [Fact]
+    public async Task ReceiveMeasurements_WithInvalidLatitudeType_ReturnsBadRequestWithoutExposingTechnicalDetails()
+    {
+        var helper = new AuthenticatedClientHelper(_fixture.Factory);
+        using var clientAdmin = await helper.CreateAdminClientAsync();
+
+        var reservoirId = await ApiScenarios.CreateReservoirAsync(clientAdmin);
+        var surveyId = await ApiScenarios.CreateSurveyAsync(clientAdmin, reservoirId);
+
+        using var deviceClient = await helper.CreateDeviceClientAsync();
+
+        var measurementId = Guid.NewGuid();
+
+        var jsonPayload = $$"""
+    {
+      "measurements": [
+        {
+          "id": "{{measurementId}}",
+          "latitude": "texto-invalido",
+          "longitude": -42.80,
+          "depthMeters": 5,
+          "temperatureC": 28,
+          "turbidityNtu": 12,
+          "measuredAt": "2026-12-01T12:10:00Z"
+        }
+      ]
+    }
+    """;
+
+        using var response = await ApiScenarios.SendMeasurementsAsync(
+            deviceClient,
+            surveyId,
+            jsonPayload);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var responseBody = await response.Content.ReadAsStringAsync();
+
+        using var document = JsonDocument.Parse(responseBody);
+
+        var errors = document.RootElement.GetProperty("errors");
+
+        Assert.Single(errors.EnumerateObject());
+
+        Assert.True(
+            errors.TryGetProperty("measurements[0].latitude", out var latitudeErrors));
+
+        Assert.Equal(
+            "O valor informado possui um formato ou tipo inválido.",
+            latitudeErrors[0].GetString());
+
+        Assert.DoesNotContain("System.Text.Json", responseBody);
+        Assert.DoesNotContain("JsonException", responseBody);
+        Assert.DoesNotContain("BytePositionInLine", responseBody);
+        Assert.DoesNotContain("LineNumber", responseBody);
+
+        var measurementCount = await ApiScenarios.CountMeasurementsAsync(
+            _fixture,
+            surveyId);
+
+        Assert.Equal(0, measurementCount);
+    }
+    [Fact]
     public async Task ReceiveMeasurements_AfterSurveyCompletion_ReturnsBadRequestWithoutAddingMeasurements()
     {
         var helper = new AuthenticatedClientHelper(_fixture.Factory);

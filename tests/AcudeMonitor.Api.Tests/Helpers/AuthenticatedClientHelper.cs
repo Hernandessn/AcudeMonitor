@@ -1,20 +1,21 @@
 ﻿using AcudeMonitor.Api.Contracts.Authentication;
 using AcudeMonitor.Api.Tests.Factories;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net.Http.Headers;
 
 namespace AcudeMonitor.Api.Tests.Helpers;
 
 public class AuthenticatedClientHelper
 {
-    private readonly CustomWebApplicationFactory _customWebApplicationFactory;
+    private readonly WebApplicationFactory<Program> _factory;
 
-    public AuthenticatedClientHelper(CustomWebApplicationFactory customWebApplicationFactory)
+    public AuthenticatedClientHelper(WebApplicationFactory<Program> factory)
     {
-        _customWebApplicationFactory = customWebApplicationFactory;
+        _factory = factory;
     }
     private async Task<HttpClient> CreateAuthenticatedClientAsync(string username, string secret)
     {
-        var client = _customWebApplicationFactory.CreateClient();
+        var client = _factory.CreateClient();
         var tokenRequest = new TokenRequest
         {
             Username = username,
