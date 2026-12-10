@@ -100,4 +100,95 @@ public class SurveysControllerTests
             detail
         );
     }
+
+
+    [Fact]
+    public async Task ReceiveMeasurements_WithNonexistentSurvey_ReturnsNotFound()
+    {
+        var clientHelper = new AuthenticatedClientHelper(_fixture.Factory);
+        using var client = await clientHelper.CreateDeviceClientAsync();
+
+        Guid nonexistentSurveyId = Guid.NewGuid();
+
+        string jsonPayload = ApiScenarios.BuildMeasurementsJson(
+            [Guid.NewGuid()],
+            DateTimeOffset.Parse("2026-12-01T12:10:00Z"));
+
+        using var response = await ApiScenarios.SendMeasurementsAsync(
+            client,
+            nonexistentSurveyId,
+            jsonPayload);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync());
+
+        string? detail = document.RootElement
+            .GetProperty("detail")
+            .GetString();
+
+        Assert.Equal(
+            "O recurso solicitado não foi encontrado.",
+            detail);
+    }
+
+    [Fact]
+    public async Task CompleteSurvey_WithNonexistentSurvey_ReturnsNotFound()
+    {
+        var clientHelper = new AuthenticatedClientHelper(_fixture.Factory);
+        using var client = await clientHelper.CreateAdminClientAsync();
+
+        Guid nonexistentSurveyId = Guid.NewGuid();
+
+        using var response = await ApiScenarios.CompleteSurveyAsync(
+            client,
+            nonexistentSurveyId);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        using var document = JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync());
+
+        string? detail = document.RootElement
+            .GetProperty("detail")
+            .GetString();
+
+        Assert.Equal(
+            "O recurso solicitado não foi encontrado.",
+            detail);
+    }
+    [Fact]
+    public async Task ReceiveMeasurements_WithAdminToken_ReturnsOkAndPersistsMeasurements()
+    {
+        var clientHelper = new AuthenticatedClientHelper(_fixture.Factory);
+        using var client = await clientHelper.CreateAdminClientAsync();
+
+        Guid reservoirId = await ApiScenarios.CreateReservoirAsync(client);
+        Guid surveyId = await ApiScenarios.CreateSurveyAsync(client, reservoirId);
+
+        Guid[] measurementIds =
+        [
+            Guid.NewGuid(),
+        Guid.NewGuid(),
+        Guid.NewGuid()
+        ];
+
+        string jsonPayload = ApiScenarios.BuildMeasurementsJson(
+            measurementIds,
+            DateTimeOffset.Parse("2026-12-01T12:10:00Z"));
+
+        using var response = await ApiScenarios.SendMeasurementsAsync(
+            client,
+            surveyId,
+            jsonPayload);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        int persistedMeasurements = await ApiScenarios.CountMeasurementsAsync(
+            _fixture,
+            surveyId);
+
+        Assert.Equal(measurementIds.Length, persistedMeasurements);
+    }
 }

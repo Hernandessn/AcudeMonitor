@@ -36,6 +36,22 @@ public class ErrorHandlingTests
         });
     }
 
+    private WebApplicationFactory<Program> CreateFactoryWithDuplicateKeyRepository()
+    {
+        return _fixture.Factory.WithWebHostBuilder(builder =>
+        {
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<ISurveyRepository>();
+
+                services.AddSingleton<
+                    ISurveyRepository,
+                    DuplicateKeySurveyRepository>();
+            });
+        });
+    }
+
+
     [Fact]
     public async Task CreateSurvey_WithMalformedJson_ReturnsBadRequest()
     {
@@ -301,6 +317,67 @@ public class ErrorHandlingTests
 
         Assert.DoesNotContain("System.Text.Json", responseBody);
         Assert.DoesNotContain("JsonException", responseBody);
+    }
+
+    [Fact]
+    public async Task CreateSurvey_WhenDuplicateKeyOccurs_ReturnsConflictWithoutExposingInternalDetails()
+    {
+        await using var factory = CreateFactoryWithDuplicateKeyRepository();
+
+        var helper = new AuthenticatedClientHelper(factory);
+
+        using var client = await helper.CreateAdminClientAsync();
+
+        var reservoirId = await ApiScenarios.CreateReservoirAsync(client);
+
+        using var content = new StringContent(
+        $$"""
+        {
+            "reservoirId": "{{reservoirId:D}}",
+            "startedAt": "2026-12-01T12:00:00Z",
+            "equipment": "GPS de teste",
+            "observations": "Teste de conflito"
+        }
+        """,
+                Encoding.UTF8,
+                "application/json");
+
+        using var response = await client.PostAsync(
+            "/api/surveys",
+            content);
+
+        var responseBody = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+
+        using var document = JsonDocument.Parse(responseBody);
+
+        var root = document.RootElement;
+
+        Assert.Equal("Conflict", root.GetProperty("title").GetString());
+
+        Assert.Equal(
+            "Já existe um registro com os dados informados.",
+            root.GetProperty("detail").GetString());
+
+        Assert.Equal(
+            (int)HttpStatusCode.Conflict,
+            root.GetProperty("status").GetInt32());
+
+        Assert.DoesNotContain(
+            "segredo-duplicidade-xyz",
+            responseBody,
+            StringComparison.OrdinalIgnoreCase);
+
+        Assert.DoesNotContain(
+            "duplicate entry",
+            responseBody,
+            StringComparison.OrdinalIgnoreCase);
+
+        Assert.DoesNotContain(
+            "DuplicateKeyException",
+            responseBody,
+            StringComparison.OrdinalIgnoreCase);
     }
 
 }

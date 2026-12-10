@@ -198,4 +198,34 @@ public class AuthenticationTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+
+    [Fact]
+    public async Task PostReservoir_WithExpiredToken_ReturnsUnauthorized()
+    {
+        var keyBytes = Convert.FromBase64String(_fixture.Factory.JwtKey);
+
+        var token = CreateToken(
+            keyBytes,
+            expires: DateTime.UtcNow.AddMinutes(-5));
+
+        var statusCode = await PostReservoirAsync(token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, statusCode);
+    }
+
+    [Fact]
+    public async Task PostReservoir_WithIncorrectAudience_ReturnsUnauthorized()
+    {
+        var keyBytes = Convert.FromBase64String(_fixture.Factory.JwtKey);
+
+        var token = CreateToken(
+            keyBytes,
+            audience: "outra-api");
+
+        var statusCode = await PostReservoirAsync(token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, statusCode);
+    }
+
 }
