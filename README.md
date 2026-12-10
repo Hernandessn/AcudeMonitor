@@ -275,8 +275,9 @@ marked anonymous.
   funding limits in its FAQ). A license key is only required in production. Without one,
   the library logs a warning in every environment and keeps working. Before any
   production use, confirm that the project is eligible or replace the dispatcher.
-- The Oracle `MySql.EntityFrameworkCore` provider is distributed under GPL-2.0 with a
-  FOSS license exception. Review the terms before any commercial distribution.
+- The Oracle `MySql.EntityFrameworkCore` provider is distributed under
+  `GPL-2.0-only WITH Universal-FOSS-exception-1.0`. Review the terms before any
+  commercial distribution.
 
 ## Roadmap
 
