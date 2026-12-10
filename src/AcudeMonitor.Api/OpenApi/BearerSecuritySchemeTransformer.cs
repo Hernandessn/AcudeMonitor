@@ -5,7 +5,7 @@ using Microsoft.OpenApi;
 
 namespace AcudeMonitor.Api.OpenApi;
 
-public sealed class BearerSecuritySchemeTransformer(
+internal sealed class BearerSecuritySchemeTransformer(
     IAuthenticationSchemeProvider authenticationSchemeProvider)
     : IOpenApiDocumentTransformer
 {
