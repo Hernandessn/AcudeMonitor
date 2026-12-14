@@ -48,6 +48,9 @@ namespace AcudeMonitor.Infrastructure.Persistence.Migrations
 
                     b.HasKey("SurveyId", "Id");
 
+                    b.HasIndex("SurveyId", "MeasuredAt", "Id")
+                        .HasDatabaseName("IX_Measurements_SurveyId_MeasuredAt_Id");
+
                     b.ToTable("Measurements", (string)null);
                 });
 

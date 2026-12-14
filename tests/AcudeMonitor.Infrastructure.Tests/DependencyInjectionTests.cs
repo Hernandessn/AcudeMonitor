@@ -2,6 +2,7 @@
 using AcudeMonitor.Infrastructure;
 using AcudeMonitor.Infrastructure.Persistence;
 using AcudeMonitor.Infrastructure.Persistence.Repositories;
+using AcudeMonitor.Infrastructure.Persistence.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -38,6 +39,8 @@ public class DependencyInjectionTests
             scopeA.ServiceProvider.GetRequiredService<IReservoirRepository>());
         Assert.IsType<SurveyRepository>(
             scopeA.ServiceProvider.GetRequiredService<ISurveyRepository>());
+        Assert.IsType<SurveyReadService>(
+            scopeA.ServiceProvider.GetRequiredService<ISurveyReadService>());
         Assert.IsType<UnitOfWork>(
             scopeA.ServiceProvider.GetRequiredService<IUnitOfWork>());
     }

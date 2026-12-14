@@ -1,6 +1,7 @@
 ﻿using AcudeMonitor.Application.Abstractions;
 using AcudeMonitor.Infrastructure.Persistence;
 using AcudeMonitor.Infrastructure.Persistence.Repositories;
+using AcudeMonitor.Infrastructure.Persistence.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +25,7 @@ public static class DependencyInjection
 
         services.AddScoped<IReservoirRepository, ReservoirRepository>();
         services.AddScoped<ISurveyRepository, SurveyRepository>();
+        services.AddScoped<ISurveyReadService, SurveyReadService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;

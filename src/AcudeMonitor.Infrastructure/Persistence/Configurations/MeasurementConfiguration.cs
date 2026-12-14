@@ -20,6 +20,9 @@ public class MeasurementConfiguration : IEntityTypeConfiguration<Measurement>
 
         builder.HasKey("SurveyId", nameof(Measurement.Id));
 
+        builder.HasIndex("SurveyId", nameof(Measurement.MeasuredAt), nameof(Measurement.Id))
+               .HasDatabaseName("IX_Measurements_SurveyId_MeasuredAt_Id");
+
         builder.Property(m => m.Depth)
             .HasConversion(
                 depth => depth.Meters,
