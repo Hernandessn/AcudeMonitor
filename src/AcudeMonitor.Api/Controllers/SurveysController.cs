@@ -1,9 +1,12 @@
-﻿
-using AcudeMonitor.Api.Authentication;
+﻿using AcudeMonitor.Api.Authentication;
 using AcudeMonitor.Api.Contracts.Surveys;
+using AcudeMonitor.Application.Common.Pagination;
 using AcudeMonitor.Application.Measurements.Commands.ReceiveMeasurements;
 using AcudeMonitor.Application.Surveys.Commands.CompleteSurvey;
 using AcudeMonitor.Application.Surveys.Commands.StartSurvey;
+using AcudeMonitor.Application.Surveys.Queries.Dtos;
+using AcudeMonitor.Application.Surveys.Queries.GetMeasurements;
+using AcudeMonitor.Application.Surveys.Queries.GetSurveyById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +23,46 @@ public sealed class SurveysController : ControllerBase
     public SurveysController(ISender sender)
     {
         _sender = sender;
+    }
+
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+    [ProducesResponseType<SurveyDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> GetById(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var query = new GetSurveyByIdQuery(id);
+
+        var survey = await _sender.Send(query, cancellationToken);
+
+        return Ok(survey);
+    }
+
+    [HttpGet("{id:guid}/measurements")]
+    [Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+    [ProducesResponseType<PageResult<MeasurementDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> GetMeasurements(
+        Guid id,
+        [FromQuery] int pageSize = 100,
+        [FromQuery] string? cursor = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new GetMeasurementsQuery(id, pageSize, cursor);
+
+        var page = await _sender.Send(query, cancellationToken);
+
+        return Ok(page);
     }
 
     [HttpPost]
@@ -42,8 +85,9 @@ public sealed class SurveysController : ControllerBase
 
         var response = await _sender.Send(command, cancellationToken);
 
-        return Created(
-            $"/api/surveys/{response.Id}",
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = response.Id },
             response);
     }
 

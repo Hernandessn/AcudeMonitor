@@ -42,9 +42,10 @@ public class SurveysControllerTests
 
         Assert.NotNull(response.Headers.Location);
 
-        string location = response.Headers.Location.OriginalString;
+        var location = response.Headers.Location;
 
-        Assert.StartsWith("/api/surveys/", location);
+        Assert.NotNull(location);
+        Assert.StartsWith("/api/surveys/", location.AbsolutePath);
 
         using var document = JsonDocument.Parse(
             await response.Content.ReadAsStringAsync()
@@ -54,8 +55,7 @@ public class SurveysControllerTests
             .GetProperty("id")
             .GetGuid();
 
-        string locationId = location.Split('/').Last();
-
+        string locationId = location.AbsolutePath.Split('/').Last();
         Guid locationGuid = Guid.Parse(locationId);
 
         Assert.Equal(responseId, locationGuid);
