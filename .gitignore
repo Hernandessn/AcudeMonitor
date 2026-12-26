@@ -5,6 +5,9 @@
 
 # dotenv files
 .env
+*.env
+.env.*
+!.env.example
 
 # User-specific files
 *.rsuser
@@ -128,9 +131,6 @@ ipch/
 
 # Visual Studio Trace Files
 *.e2e
-
-# Visual Studio Config
-.vscode
 
 # TFS 2012 Local Workspace
 $tf/
@@ -389,11 +389,6 @@ FodyWeavers.xsd
 
 # VS Code files for those working on multiple tools
 .vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-*.code-workspace
 
 # Local History for Visual Studio Code
 .history/
@@ -483,3 +478,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# .NET
+secrets.json
+appsettings.Development.json
