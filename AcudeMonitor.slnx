@@ -4,11 +4,13 @@
     <Project Path="tests/AcudeMonitor.Application.Tests/AcudeMonitor.Application.Tests.csproj" />
     <Project Path="tests/AcudeMonitor.Domain.Tests/AcudeMonitor.Domain.Tests.csproj" />
     <Project Path="tests/AcudeMonitor.Infrastructure.Tests/AcudeMonitor.Infrastructure.Tests.csproj" />
+    <Project Path="tests/AcudeMonitor.Simulator.Tests/AcudeMonitor.Simulator.Tests.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/AcudeMonitor.Api/AcudeMonitor.Api.csproj" />
     <Project Path="src/AcudeMonitor.Application/AcudeMonitor.Application.csproj" />
     <Project Path="src/AcudeMonitor.Domain/AcudeMonitor.Domain.csproj" />
     <Project Path="src/AcudeMonitor.Infrastructure/AcudeMonitor.Infrastructure.csproj" />
+    <Project Path="src/AcudeMonitor.Simulator/AcudeMonitor.Simulator.csproj" />
   </Folder>
 </Solution>
