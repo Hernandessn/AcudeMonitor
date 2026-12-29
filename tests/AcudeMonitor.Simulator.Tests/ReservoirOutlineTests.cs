@@ -149,4 +149,15 @@ public class ReservoirOutlineTests
         Assert.Equal(100, outline.MaxX);
         Assert.Equal(100, outline.MaxY);
     }
+
+    [Theory]
+    [InlineData(50, 50, 50)]
+    [InlineData(10, 50, 10)]
+    [InlineData(103, 104, 5)]
+    public void DistanceToBoundary_ReturnsShortestDistance(double x, double y, double expected)
+    {
+        var distance = Square().DistanceToBoundary(new LocalPoint(x, y));
+
+        Assert.Equal(expected, distance, precision: 6);
+    }
 }

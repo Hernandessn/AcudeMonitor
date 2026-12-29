@@ -26,6 +26,19 @@ public class ReservoirOutline
         MaxY = Points.Max(p => p.Y);
     }
 
+    /// <summary>Shortest distance to any edge, in meters. Always positive, inside or outside.</summary>
+    public double DistanceToBoundary(LocalPoint point)
+    {
+        var shortest = double.PositiveInfinity;
+
+        for (int i = 0, j = Points.Count - 1; i < Points.Count; j = i++)
+        {
+            shortest = Math.Min(shortest, DistanceToSegment(point, Points[j], Points[i]));
+        }
+
+        return shortest;
+    }
+
     public bool Contains(LocalPoint point)
     {
         int count = Points.Count;
@@ -55,39 +68,23 @@ public class ReservoirOutline
         return inside;
     }
 
-    private static bool IsOnSegment(
-        LocalPoint point,
-        LocalPoint a,
-        LocalPoint b)
+    private static bool IsOnSegment(LocalPoint point, LocalPoint a, LocalPoint b) =>
+        DistanceToSegment(point, a, b) <= Tolerance;
+
+    private static double DistanceToSegment(LocalPoint point, LocalPoint a, LocalPoint b)
     {
-        double dx = b.X - a.X;
-        double dy = b.Y - a.Y;
+        var dx = b.X - a.X;
+        var dy = b.Y - a.Y;
+        var lengthSquared = dx * dx + dy * dy;
 
-        double lengthSquared = dx * dx + dy * dy;
+        // Position of the closest point along the segment: 0 is "a", 1 is "b".
+        var t = lengthSquared == 0
+            ? 0
+            : Math.Clamp(((point.X - a.X) * dx + (point.Y - a.Y) * dy) / lengthSquared, 0, 1);
 
-        if (lengthSquared == 0)
-        {
-            double distanceSquared =
-                Math.Pow(point.X - a.X, 2) +
-                Math.Pow(point.Y - a.Y, 2);
+        var distanceX = point.X - (a.X + t * dx);
+        var distanceY = point.Y - (a.Y + t * dy);
 
-            return distanceSquared <= Tolerance * Tolerance;
-        }
-
-        double t = (
-            (point.X - a.X) * dx +
-            (point.Y - a.Y) * dy
-        ) / lengthSquared;
-
-        t = Math.Clamp(t, 0, 1);
-
-        double closestX = a.X + t * dx;
-        double closestY = a.Y + t * dy;
-
-        double distanceX = point.X - closestX;
-        double distanceY = point.Y - closestY;
-
-        return distanceX * distanceX +
-               distanceY * distanceY <= Tolerance * Tolerance;
+        return Math.Sqrt(distanceX * distanceX + distanceY * distanceY);
     }
 }
